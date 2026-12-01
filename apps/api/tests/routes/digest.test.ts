@@ -4,6 +4,7 @@ import {Hono} from 'hono';
 // error-handler.ts branches on `instanceof`, so the mock has to expose the
 // same class identity the handler sees.
 import {DomainValidationError, NotFoundError} from 'domain/src/lib/errors';
+import {realDomain} from '../helpers/real-domain';
 
 // Mock env module first, before any routes load
 mock.module('env', () => ({parseEnv: () => ({API_KEY: 'test-key'})}));
@@ -20,6 +21,7 @@ const mockUpsertDailySummary = mock(async (_input?: unknown) => null as any);
 const mockMarkDailySummaryItemsRead = mock(async (_date?: string) => null as any);
 
 mock.module('@domain', () => ({
+  ...realDomain,
   searchHistoryCandidates: mock(async () => []),
   DomainValidationError,
   NotFoundError,

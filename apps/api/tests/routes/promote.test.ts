@@ -5,6 +5,7 @@ import {HTTPException} from 'hono/http-exception';
 // error-handler.ts branches on `instanceof`, so the test and the handler have
 // to reach the same class identity.
 import {DomainValidationError, NotFoundError} from 'domain/src/lib/errors';
+import {realDomain} from '../helpers/real-domain';
 
 // Mock env module first, before any routes load
 mock.module('env', () => ({parseEnv: () => ({API_KEY: 'test-key'})}));
@@ -18,14 +19,13 @@ const mockGetEmailItem = mock(async () => null as any);
 const mockNoop = mock(async () => null as any);
 
 mock.module('@domain', () => ({
+  ...realDomain,
   searchHistoryCandidates: mock(async () => []),
   DomainValidationError,
   NotFoundError,
   getLink: mockGetLink,
   promoteRssItem: mockPromoteRssItem,
   promoteEmailItem: mockPromoteEmailItem,
-  // The mock.module registry is global across test files, so every @domain
-  // mock must carry the exports every route file under test links against.
   init: () => {},
   listLinks: mockNoop,
   createLink: mockNoop,
