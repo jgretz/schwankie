@@ -4,6 +4,7 @@ import {Hono} from 'hono';
 // error-handler.ts branches on `instanceof`, so the mock has to expose the
 // same class identity the handler sees.
 import {DomainValidationError, NotFoundError} from 'domain/src/lib/errors';
+import {realDomain} from '../helpers/real-domain';
 
 // Mock env module first
 mock.module('env', () => ({parseEnv: () => ({API_KEY: 'test-key'})}));
@@ -44,6 +45,7 @@ const mockPromoteRssItem = mock(async () => null as any);
 const mockBulkUpsertRssItems = mock(async () => undefined);
 
 mock.module('@domain', () => ({
+  ...realDomain,
   searchHistoryCandidates: mock(async () => []),
   DomainValidationError,
   NotFoundError,
@@ -90,8 +92,6 @@ mock.module('@domain', () => ({
   loadKey: () => Buffer.from(new Uint8Array(32)),
   encryptToken: (x: string) => x,
   decryptToken: (x: string) => x,
-  // digest routes — the mock.module registry is global across test files, so
-  // every @domain mock must carry these or routes/digest.ts fails to link.
   listDigestSourceItems: mock(async () => ({items: [], windowStart: '', windowEnd: '', count: 0})),
   getDailySummary: mock(async () => null),
   listDailySummaryDates: mock(async () => []),

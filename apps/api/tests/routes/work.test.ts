@@ -5,6 +5,7 @@ import {Hono} from 'hono';
 // same class identity the handler sees.
 import {DomainValidationError, NotFoundError} from 'domain/src/lib/errors';
 import {resetWorkRequestSignal} from '../../src/lib/work-request-signal';
+import {realDomain} from '../helpers/real-domain';
 
 mock.module('env', () => ({parseEnv: () => ({API_KEY: 'test-key'})}));
 
@@ -13,6 +14,7 @@ const mockCreateWorkRequest = mock(async (_input?: unknown) => ({id: 'wr-1'}) as
 const mockNoop = mock(async () => null as any);
 
 mock.module('@domain', () => ({
+  ...realDomain,
   searchHistoryCandidates: mock(async () => []),
   DomainValidationError,
   NotFoundError,
@@ -22,8 +24,6 @@ mock.module('@domain', () => ({
   markWorkRequestCompleted: mockNoop,
   markWorkRequestFailed: mockNoop,
   cleanupOldWorkRequests: mockNoop,
-  // The mock.module registry is global across test files, so every @domain
-  // mock must carry the exports every route file under test links against.
   init: () => {},
   listLinks: mockNoop,
   createLink: mockNoop,

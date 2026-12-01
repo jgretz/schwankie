@@ -4,6 +4,7 @@ import {Hono} from 'hono';
 // error-handler.ts branches on `instanceof`, so the mock has to expose the
 // same class identity the handler sees.
 import {DomainValidationError, NotFoundError} from 'domain/src/lib/errors';
+import {realDomain} from '../helpers/real-domain';
 
 mock.module('env', () => ({parseEnv: () => ({API_KEY: 'test-key'})}));
 
@@ -22,6 +23,7 @@ const candidate = {
 const mockSearchHistoryCandidates = mock(async (_params: unknown) => [candidate] as any[]);
 
 mock.module('@domain', () => ({
+  ...realDomain,
   DomainValidationError,
   NotFoundError,
   searchHistoryCandidates: mockSearchHistoryCandidates,
